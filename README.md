@@ -1,63 +1,45 @@
 # StoxVera (Firebase Edition)
 
-StoxVera is a full-stack SaaS web app for stock advisory businesses where admins send personalized signals and clients receive live guidance.
+This repository includes two run modes:
 
-## Stack
-- Next.js 15 (App Router) + TypeScript + Tailwind
-- Firebase Authentication (Email/Password + Google)
-- Firebase Firestore as primary backend database
-- API routes for secure server-side operations
-- Firebase Hosting (framework-aware Next.js deployment)
+1. **Full mode (Next.js + Firebase)** for real production usage.
+2. **Fallback mode (no dependencies)** when npm/network is blocked in restricted environments.
 
-## Implemented Core
-- Firebase auth session cookie flow (`/api/auth/session`, `/api/auth/logout`)
-- User registration sync to Firestore (`/api/auth/register`)
-- Advisory signal APIs (`/api/admin/signal`, `/api/advisory`)
-- Chat + notifications APIs (`/api/chat`, `/api/notifications`)
-- Protected routes middleware for `/dashboard` and `/admin`
+## Fastest way to run right now (any environment)
+```bash
+npm run run:anyhow
+```
+Then open `http://localhost:3000`.
 
-## Run locally
+## Full mode (recommended)
 1. `cp .env.example .env.local`
-2. Set `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY` from Firebase service account.
+2. Fill `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY`.
 3. `npm install`
 4. `npm run dev`
 
-## Firebase project config included
-Client Firebase config for `stox-vera` is prefilled in `.env.example` and in `lib/firebase/client.ts` fallbacks.
+## One-command Firebase deploy (local machine)
+```bash
+npm run deploy:firebase
+```
+This script will:
+- install dependencies,
+- install Firebase CLI if missing,
+- authenticate,
+- select project `stox-vera`,
+- deploy to Firebase Hosting.
 
-## Deploy on Firebase Hosting
-1. Install Firebase CLI:
-   - `npm i -g firebase-tools`
-2. Login:
-   - `firebase login`
-3. Link project (already defaulted in `.firebaserc`):
-   - `firebase use stox-vera`
-4. Set production env vars for Next.js runtime (important for Admin SDK):
-   - `firebase functions:config:set app.dummy="1"` (optional placeholder)
-   - Prefer runtime env in CI/CD or Firebase App Hosting settings.
-5. Deploy:
-   - `firebase deploy`
+## Manual deploy (if preferred)
+```bash
+npm i -g firebase-tools
+firebase login
+firebase use stox-vera
+firebase deploy
+```
 
-## Firebase setup checklist
-1. Enable Email/Password and Google providers in Firebase Auth.
-2. Create Firestore database in production mode with region near users.
-3. Add a web app and verify allowed auth domains.
-4. Generate service account key and set server env values.
-5. Add Firestore security rules with role-based access for admin/user docs.
+## Live URL after deploy
+Firebase prints URLs after a successful deploy, usually:
+- `https://stox-vera.web.app`
+- `https://stox-vera.firebaseapp.com`
 
-## Suggested collection design
-- `users/{uid}`: profile, role, subscription
-- `advisorySignals/{signalId}`
-- `notifications/{notificationId}`
-- `messages/{messageId}`
-- `subscriptions/{uid}`
-- `payments/{paymentId}`
-- `activityLogs/{logId}`
-- `supportTickets/{ticketId}`
-
-## Next steps to make it production-perfect
-- Add Firestore realtime listeners in dashboard/chat UI for instant updates.
-- Add role claim assignment via Firebase Admin custom claims.
-- Add Razorpay checkout + webhook verification + invoice documents.
-- Add forgot password, support tickets, economic calendar, and analytics widgets.
-- Add robust Firestore rules, rate limiting, and audit logging.
+## Why deploy cannot be completed from this hosted coding environment
+This environment currently blocks npm package downloads (HTTP 403), so Firebase CLI cannot be installed here. Deployment works from your local VS Code terminal using the same repo.

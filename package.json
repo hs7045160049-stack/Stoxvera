@@ -9,7 +9,9 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "dev:fallback": "node server.js",
-    "start:fallback": "node server.js"
+    "start:fallback": "node server.js",
+    "deploy:firebase": "bash ./deploy-firebase.sh stox-vera",
+    "run:anyhow": "node server.js"
   },
   "dependencies": {
     "clsx": "^2.1.1",
